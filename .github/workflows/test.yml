@@ -1,0 +1,17 @@
+name: test
+on: [push, pull_request, workflow_dispatch]
+jobs:
+  install:
+    runs-on: windows-latest
+    steps:
+      - shell: pwsh
+        run: |
+          Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser -Force
+          Invoke-RestMethod -Uri https://get.scoop.sh -OutFile install.ps1
+          .\install.ps1 -RunAsAdmin
+          "$env:USERPROFILE\scoop\shims" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+      - shell: pwsh
+        run: |
+          scoop bucket add cxpm https://github.com/cxpm-dev/scoop-bucket
+          scoop install cxpm
+          cxpm --version
